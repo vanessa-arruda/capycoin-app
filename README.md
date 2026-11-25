@@ -37,6 +37,23 @@ make be-dev
 
 `make be-migrate` needs a `.env` at the repo root with the database settings (`username`, `password`, `host`, `port`, `dbname`). See [docs/database.md](docs/database.md) for the data model.
 
+### The whole app with podman compose
+
+Requires Podman and [podman-compose](https://github.com/containers/podman-compose).
+
+```bash
+make up          # builds and starts Postgres, the backend and the web app
+make up-seed     # optional: the demo household (logins printed at the end)
+make logs        # backend and web logs; login codes are printed here
+make down        # stops everything; the data stays in the volumes
+```
+
+The app is on http://localhost:8080. The web container serves the static web build and passes `/api/` to the backend, which runs its migrations on start. Only that port is published. To run the end-to-end tests against it: `cd app-frontend && E2E_BASE_URL=http://localhost:8080 npx playwright test` (after `make up-seed`).
+
+### The app on its own
+
+See [app-frontend/README.md](app-frontend/README.md): `make fe-install`, then `make fe-dev` with the backend running.
+
 ### Container image
 
 ```bash
