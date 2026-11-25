@@ -65,3 +65,17 @@ fe-e2e:
 
 fe-build:
 	$(FRONTEND) build
+
+# The whole app in containers (compose.yaml): http://localhost:8080
+up:
+	podman compose build
+	podman compose up -d --force-recreate
+
+down:
+	podman compose down
+
+logs:
+	podman compose logs -f backend web
+
+up-seed:
+	podman compose exec backend python -m scripts.seed

@@ -1,0 +1,62 @@
+# The whole app in containers: `make up`, then http://localhost:8080.
+# The web container serves the app and passes /api/ to the backend, so only one
+# port is published. Login codes are printed in the backend's log
+# (`podman compose logs backend`).
+name: capycoin
+
+services:
+  db:
+    image: docker.io/library/postgres:17
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: capycoin
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "capycoin"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  backend:
+    build: ./app-backend
+    image: localhost/capycoin-be:latest
+    # Apply migrations, then serve.
+    command: ["sh", "-c", "alembic upgrade head && exec uvicorn main:app --host 0.0.0.0 --port 8000"]
+    environment:
+      username: postgres
+      password: postgres
+      host: db
+      port: "5432"
+      dbname: capycoin
+      app_url: http://localhost:8080
+      cors_origins: '["http://localhost:8080"]'
+      # Only the web container can reach the backend, so trust its forwarded
+      # client address for rate limits.
+      FORWARDED_ALLOW_IPS: "*"
+    volumes:
+      - photos:/data/photos
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4)"]
+      interval: 10s
+      timeout: 5s
+      start_period: 10s
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build:
+      context: ./app-frontend
+      args:
+        EXPO_PUBLIC_API_URL: /api
+    image: localhost/capycoin-web:latest
+    ports:
+      - "8080:8080"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:
+  photos:
