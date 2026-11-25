@@ -15,7 +15,7 @@ test('a parent approves a finished task with a note', async ({ page }) => {
 
   await expect(page.getByRole('heading', { name: 'Approved' })).toBeVisible();
   await page.getByRole('button', { name: 'Back to the review list' }).click();
-  await expect(page.getByText('Lia: Tidy your room')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Approve: Lia: Tidy your room' })).toHaveCount(0);
 });
 
 test('a prize the kid cannot pay for cannot be approved', async ({ page }) => {

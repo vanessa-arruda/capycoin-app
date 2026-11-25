@@ -1,14 +1,17 @@
 import { Link } from 'expo-router';
-import { ChevronRight } from 'lucide-react-native';
+import { Bell, ChevronRight, Plus } from 'lucide-react-native';
 import { Fragment, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { Avatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
+import { IconButton } from '@/components/ui/icon-button';
 import { Notice } from '@/components/ui/notice';
 import { Screen } from '@/components/ui/screen';
 import { EmptyState, ErrorState, Loading } from '@/components/ui/states';
 import { Text } from '@/components/ui/text';
+import { useUnreadCount } from '@/features/notifications/queries';
+import { CoinHistory } from '@/features/parent/coin-history';
 import { ParentHeader } from '@/features/parent/parent-header';
 import {
   type Claim,
@@ -27,6 +30,8 @@ import {
 } from '@/features/parent/review-actions';
 import { cn } from '@/lib/cn';
 import { coins, when } from '@/lib/format';
+import { useWide } from '@/lib/use-wide';
+import { useSignedIn } from '@/session/session';
 import { colors } from '@/theme/colors';
 
 type Item =
@@ -56,35 +61,93 @@ export default function ParentHome() {
   ].sort((a, b) => b.at.localeCompare(a.at));
   const kidsById = new Map((kids.data ?? []).map((k) => [k.id, k]));
   const error = submissions.error ?? claims.error;
+  const wide = useWide();
+
+  const reviewList = (
+    <View className="gap-2.5">
+      <View className="flex-row items-baseline gap-2">
+        <Text weight="extrabold" accessibilityRole="header" className={wide ? 'text-[19px]' : 'text-[26px]'}>
+          To review
+        </Text>
+        {items.length ? (
+          <View className="rounded-[10px] bg-teal-light px-[9px] py-0.5">
+            <Text weight="extrabold" className="text-[15px] text-teal-dark">
+              {items.length}
+            </Text>
+          </View>
+        ) : null}
+      </View>
+      {submissions.isPending || claims.isPending ? (
+        <Loading />
+      ) : error ? (
+        <ErrorState message={error.message} onRetry={() => void refresh()} />
+      ) : items.length === 0 ? (
+        <EmptyState title="All caught up" text="New tasks and prize requests show up here." />
+      ) : (
+        items.map((item) => <ReviewCard key={item.data.id} item={item} kid={kidsById.get(item.kidId)} />)
+      )}
+    </View>
+  );
+  const kidsSection = (
+    <KidsSection kids={kids.data} items={items} grid={wide} error={kids.error?.message} onRetry={() => void refresh()} />
+  );
+
+  if (wide) {
+    return (
+      <Screen tone="parent" className="max-w-[1160px] gap-6 px-10 pt-7" refreshing={refreshing} onRefresh={refresh}>
+        <Greeting />
+        <View className="flex-row items-start gap-5">
+          <View className="min-w-[340px] flex-1">{reviewList}</View>
+          <View className="min-w-[340px] flex-1">{kidsSection}</View>
+        </View>
+        <CoinHistory preview={8} table />
+      </Screen>
+    );
+  }
 
   return (
     <Screen tone="parent" header={<ParentHeader />} className="gap-[22px]" refreshing={refreshing} onRefresh={refresh}>
-      <View className="gap-2.5">
-        <View className="flex-row items-baseline gap-2">
-          <Text weight="extrabold" accessibilityRole="header" className="text-[26px]">
-            To review
-          </Text>
-          {items.length ? (
-            <View className="rounded-[10px] bg-teal-light px-[9px] py-0.5">
-              <Text weight="extrabold" className="text-[15px] text-teal-dark">
-                {items.length}
-              </Text>
-            </View>
-          ) : null}
-        </View>
-        {submissions.isPending || claims.isPending ? (
-          <Loading />
-        ) : error ? (
-          <ErrorState message={error.message} onRetry={() => void refresh()} />
-        ) : items.length === 0 ? (
-          <EmptyState title="All caught up" text="New tasks and prize requests show up here." />
-        ) : (
-          items.map((item) => <ReviewCard key={item.data.id} item={item} kid={kidsById.get(item.kidId)} />)
-        )}
-      </View>
-
-      <KidsSection kids={kids.data} items={items} error={kids.error?.message} onRetry={() => void refresh()} />
+      {reviewList}
+      {kidsSection}
+      <CoinHistory preview={5} table={false} />
     </Screen>
+  );
+}
+
+function greeting(now = new Date()): string {
+  const hour = now.getHours();
+  if (hour < 12) return 'Good morning';
+  if (hour < 18) return 'Good afternoon';
+  return 'Good evening';
+}
+
+/** The wide layout's header: the date, a greeting, notifications and a new task. */
+function Greeting() {
+  const { user } = useSignedIn();
+  const unread = useUnreadCount();
+  const date = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+  return (
+    <View className="flex-row flex-wrap items-center gap-3">
+      <View className="min-w-[260px] flex-1">
+        <Text weight="bold" className="text-sm text-muted">
+          {date}
+        </Text>
+        <Text weight="extrabold" accessibilityRole="header" className="text-[30px]">
+          {greeting()}, {user.display_name}
+        </Text>
+      </View>
+      <Link href="/parent/notifications" asChild>
+        <IconButton
+          label={unread ? `Notifications, ${unread} unread` : 'Notifications'}
+          icon={<Bell size={21} color={colors.ink.DEFAULT} strokeWidth={2} />}
+          badge={unread}
+          className="h-12 w-12 border-[1.5px] border-line"
+        />
+      </Link>
+      <Link href="/parent/tasks/new" asChild>
+        <Button label="New task" size="md" className="h-12" icon={<Plus size={18} color="#FFFFFF" strokeWidth={2.4} />} />
+      </Link>
+    </View>
   );
 }
 
@@ -152,9 +215,9 @@ function ReviewCard({ item, kid }: { item: Item; kid: Kid | undefined }) {
   );
 }
 
-type KidsProps = { kids: Kid[] | undefined; items: Item[]; error?: string; onRetry: () => void };
+type KidsProps = { kids: Kid[] | undefined; items: Item[]; grid: boolean; error?: string; onRetry: () => void };
 
-function KidsSection({ kids, items, error, onRetry }: KidsProps) {
+function KidsSection({ kids, items, grid, error, onRetry }: KidsProps) {
   return (
     <View className="gap-2.5">
       <Text weight="extrabold" accessibilityRole="header" className="text-[19px]">
@@ -164,6 +227,12 @@ function KidsSection({ kids, items, error, onRetry }: KidsProps) {
         <ErrorState message={error} onRetry={onRetry} />
       ) : !kids ? (
         <Loading />
+      ) : grid ? (
+        <View className="flex-row flex-wrap gap-3">
+          {kids.map((kid) => (
+            <KidCard key={kid.id} kid={kid} />
+          ))}
+        </View>
       ) : (
         <View className="rounded-[18px] bg-white">
           {kids.map((kid, i) => (
@@ -208,6 +277,30 @@ function KidRow({ kid, toReview }: { kid: Kid; toReview: number }) {
           </Text>
         </View>
         <ChevronRight size={18} color={colors.chevron} strokeWidth={2.2} />
+      </Pressable>
+    </Link>
+  );
+}
+
+function KidCard({ kid }: { kid: Kid }) {
+  return (
+    <Link href={{ pathname: '/parent/kids/[kidId]', params: { kidId: kid.id } }} asChild>
+      <Pressable
+        accessibilityRole="link"
+        accessibilityLabel={`${kid.display_name}, ${coins(kid.available)} available, ${kid.reserved} set aside`}
+        className="min-w-[150px] flex-1 basis-[150px] gap-2.5 rounded-[18px] border border-line bg-white p-4 active:opacity-80">
+        <View className="flex-row items-center gap-2.5">
+          <Avatar id={kid.id} name={kid.display_name} size={36} />
+          <Text weight="extrabold">{kid.display_name}</Text>
+        </View>
+        <View>
+          <Text weight="extrabold" className={cn('text-[28px]', kid.available < 0 ? 'text-warn' : 'text-ink')}>
+            {coins(kid.available)}
+          </Text>
+          <Text weight="semibold" className="text-[13px] text-muted">
+            available · {kid.reserved} set aside
+          </Text>
+        </View>
       </Pressable>
     </Link>
   );

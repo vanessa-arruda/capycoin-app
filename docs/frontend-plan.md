@@ -54,7 +54,7 @@ app-frontend/
 
 - Use React Native components (`View`, `Text`, `Pressable`, `TextInput`, `ScrollView`, `FlatList`) and NativeWind classes. Do not use HTML elements or `window` and `document` in shared code.
 - When a platform needs different code, use a platform file (`Thing.web.tsx` next to `Thing.tsx`) or `Platform.OS`. Keep these small and list them here as they are added. Known ones:
-  - **Parent desktop sidebar** and the **wide coin history table**: web only, for wide screens. Phones use tabs and a list.
+  - **Parent desktop sidebar** and the **wide coin history table**: picked by screen width (`useWide`, 1024 px and up), not by platform, so a large tablet gets them too. Narrower screens use tabs and a list.
   - **Token storage**: `localStorage` on the web, `expo-secure-store` on phones.
   - **Invitation link token**: read from the page URL on the web, from the link that opened the app on phones.
   - **Proof photos shown to parents**: the photo endpoint needs the `Authorization` header, which an image tag cannot send. The app fetches the photo with the API client and shows it as a data URI, which works the same on the web and on phones, so no platform file is needed.
@@ -98,6 +98,8 @@ Corner radii are 14 px for inputs and small buttons, 16 to 18 px for main button
 - Emails, including login codes, are printed by the backend's console email backend. Read the code from the backend's terminal.
 
 ## Steps
+
+Steps 1 to 4 are done; `make up` runs them in containers (see the README).
 
 Each step ends with the screens working on the web against the local backend, with component tests and at least one Playwright test for the main path.
 
