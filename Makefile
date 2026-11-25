@@ -20,6 +20,9 @@ be-lint:
 be-migrate:
 	$(BACKEND) alembic upgrade head
 
+be-seed:
+	$(BACKEND) python -m scripts.seed
+
 be-test:
 	$(BACKEND) pytest
 
