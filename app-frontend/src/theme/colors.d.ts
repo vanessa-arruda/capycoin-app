@@ -11,4 +11,8 @@ export declare const colors: {
   gold: { DEFAULT: string; light: string; text: string; dark: string };
   warn: { DEFAULT: string; light: string; text: string };
   dot: string;
+  danger: { DEFAULT: string; dark: string; border: string; light: string };
+  info: { DEFAULT: string; light: string };
+  divider: string;
+  chevron: string;
 };

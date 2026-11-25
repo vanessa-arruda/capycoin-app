@@ -13,6 +13,10 @@ const colors = {
   gold: { DEFAULT: '#F5B700', light: '#FFF4CC', text: '#5C4100', dark: '#7A5600' },
   warn: { DEFAULT: '#8A3B00', light: '#FFEBD6', text: '#9A4A00' },
   dot: '#E8590C',
+  danger: { DEFAULT: '#B42318', dark: '#8F1D14', border: '#F2C4BF', light: '#F3D6D2' },
+  info: { DEFAULT: '#1F4E8C', light: '#DCEAFF' },
+  divider: '#EEF1F3',
+  chevron: '#8A949E',
 };
 
 module.exports = { colors };

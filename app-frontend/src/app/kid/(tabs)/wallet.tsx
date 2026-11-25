@@ -157,7 +157,7 @@ function EntryRow({ entry, last }: { entry: Entry; last: boolean }) {
   const plus = entry.amount > 0;
   const gift = entry.kind === 'manual_adjustment' && plus;
   return (
-    <View className={cn('flex-row items-center gap-3 px-3.5 py-3', !last && 'border-b border-[#EEF1F3]')}>
+    <View className={cn('flex-row items-center gap-3 px-3.5 py-3', !last && 'border-b border-divider')}>
       <View
         className={cn(
           'h-10 w-10 items-center justify-center rounded-full',

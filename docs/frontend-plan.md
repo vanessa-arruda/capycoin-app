@@ -57,7 +57,7 @@ app-frontend/
   - **Parent desktop sidebar** and the **wide coin history table**: web only, for wide screens. Phones use tabs and a list.
   - **Token storage**: `localStorage` on the web, `expo-secure-store` on phones.
   - **Invitation link token**: read from the page URL on the web, from the link that opened the app on phones.
-  - **Proof photos shown to parents**: the photo endpoint needs the `Authorization` header. Phones can pass headers to `expo-image`. On the web an image tag cannot send headers, so the web version fetches the photo and shows it from a blob URL.
+  - **Proof photos shown to parents**: the photo endpoint needs the `Authorization` header, which an image tag cannot send. The app fetches the photo with the API client and shows it as a data URI, which works the same on the web and on phones, so no platform file is needed.
 - Every pressable element has an accessibility role and label, and is at least 44 px tall. Text meets 4.5:1 contrast, as in the design.
 - Layout is mobile first. Wide layouts use NativeWind breakpoints (`md:`, `lg:`) and are checked in responsive design mode.
 
