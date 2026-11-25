@@ -17,7 +17,7 @@ test('a kid logs in and sees the kid app', async ({ page }) => {
 });
 
 test('a wrong password shows the error', async ({ page }) => {
-  await logIn(page, { login: 'lia', password: 'wrong-password' });
+  await logIn(page, { login: 'nobody-here', password: 'wrong-password' });
 
   await expect(page.getByRole('alert')).toBeVisible();
   await expect(page).toHaveURL(/\/login/);

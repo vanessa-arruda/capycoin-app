@@ -13,6 +13,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { Loading } from '@/components/ui/states';
 import { queryClient } from '@/lib/query-client';
 import { SessionProvider, useSession } from '@/session/session';
 
@@ -44,6 +45,10 @@ function Navigation({ ready }: { ready: boolean }) {
   useEffect(() => {
     if (!loading) void SplashScreen.hideAsync();
   }, [loading]);
+
+  // Guards are only right once the session is known. Rendering the routes
+  // before that would send a reloaded page to the start.
+  if (loading) return <Loading />;
 
   const signedIn = session.status === 'signed-in' ? session : null;
   const role = signedIn?.user.role;
