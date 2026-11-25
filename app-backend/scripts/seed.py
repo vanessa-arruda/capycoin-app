@@ -19,7 +19,7 @@ from sqlalchemy import delete, select
 
 from core.database import SessionLocal
 from core.security import hash_secret
-from models import Household, HouseholdMember, User
+from models import Household, HouseholdMember, RateLimitEvent, User
 from models.enums import UserRole
 from services import households
 
@@ -90,6 +90,8 @@ def reset_and_create_parents():
         db.execute(
             delete(User).where(User.email.in_(["mom@example.com", "dad@example.com"]))
         )
+        # Failed logins from earlier test runs would lock the demo accounts.
+        db.execute(delete(RateLimitEvent))
         mom = User(
             role=UserRole.PARENT,
             email="mom@example.com",
