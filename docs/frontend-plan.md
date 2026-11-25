@@ -56,6 +56,7 @@ app-frontend/
 - When a platform needs different code, use a platform file (`Thing.web.tsx` next to `Thing.tsx`) or `Platform.OS`. Keep these small and list them here as they are added. Known ones:
   - **Parent desktop sidebar** and the **wide coin history table**: web only, for wide screens. Phones use tabs and a list.
   - **Token storage**: `localStorage` on the web, `expo-secure-store` on phones.
+  - **Invitation link token**: read from the page URL on the web, from the link that opened the app on phones.
   - **Proof photos shown to parents**: the photo endpoint needs the `Authorization` header. Phones can pass headers to `expo-image`. On the web an image tag cannot send headers, so the web version fetches the photo and shows it from a blob URL.
 - Every pressable element has an accessibility role and label, and is at least 44 px tall. Text meets 4.5:1 contrast, as in the design.
 - Layout is mobile first. Wide layouts use NativeWind breakpoints (`md:`, `lg:`) and are checked in responsive design mode.
@@ -87,11 +88,13 @@ Corner radii are 14 px for inputs and small buttons, 16 to 18 px for main button
 - Frontend Makefile targets, run from the repo root, prefixed `fe-`:
   - `fe-install`: `npm install` in `app-frontend/`.
   - `fe-dev`: `npx expo start --web` (web app on `http://localhost:8081`, the backend's default `app_url` and CORS origin).
-  - `fe-api-types`: writes the backend's OpenAPI spec to a file and generates `src/api/schema.d.ts` from it. Run it after any backend endpoint change.
+  - `fe-api-types`: writes the backend's OpenAPI spec to a file and generates `src/api/schema.d.ts` from it with `openapi-typescript` (run through `npx` with a pinned version, since it does not accept TypeScript 6 as a peer yet). Run it after any backend endpoint change.
+  - `fe-build`: `expo export --platform web` into `app-frontend/dist`.
   - `fe-test`: Jest.
   - `fe-e2e`: Playwright against the local web app and backend.
   - `fe-lint`: ESLint and the TypeScript check.
 - The API address comes from `EXPO_PUBLIC_API_URL` (default `http://localhost:8000`).
+- `make be-seed` creates a demo household ("The Capys") through the API: two parents with a password, three kids, tasks, prizes, submissions and claims. It replaces the one from an earlier run. The end-to-end tests run it first.
 - Emails, including login codes, are printed by the backend's console email backend. Read the code from the backend's terminal.
 
 ## Steps

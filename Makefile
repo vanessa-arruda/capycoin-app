@@ -38,3 +38,30 @@ be-db-up:
 
 be-db-down:
 	podman stop $(DB_CONTAINER)
+
+FRONTEND := npm --prefix app-frontend run
+OPENAPI_TS := openapi-typescript@7.13.0
+
+fe-install:
+	npm --prefix app-frontend install
+
+fe-dev:
+	$(FRONTEND) web
+
+fe-api-types:
+	$(BACKEND) python -c "import json, main; print(json.dumps(main.app.openapi()))" > app-frontend/openapi.json
+	cd app-frontend && npx --yes $(OPENAPI_TS) openapi.json -o src/api/schema.d.ts
+	rm app-frontend/openapi.json
+
+fe-test:
+	$(FRONTEND) test
+
+fe-lint:
+	$(FRONTEND) lint
+	$(FRONTEND) typecheck
+
+fe-e2e:
+	$(FRONTEND) e2e
+
+fe-build:
+	$(FRONTEND) build
