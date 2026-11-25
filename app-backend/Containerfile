@@ -15,7 +15,8 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 
 FROM docker.io/library/python:3.15.2-slim
 
-RUN useradd --system --uid 10001 --no-create-home capycoin
+RUN useradd --system --uid 10001 --no-create-home capycoin \
+    && mkdir -p /data/photos && chown capycoin:capycoin /data/photos
 WORKDIR /app
 # Owned by root, so the app cannot change its own code.
 COPY . .
@@ -23,9 +24,11 @@ COPY . .
 # a build tool that does not read .containerignore.
 COPY --from=build /app/.venv /app/.venv
 
+# Proof photos from the local photo backend. Mount a volume here to keep them.
 ENV PATH="/app/.venv/bin:$PATH" \
     PYTHONUNBUFFERED=1 \
-    PYTHONDONTWRITEBYTECODE=1
+    PYTHONDONTWRITEBYTECODE=1 \
+    photo_dir=/data/photos
 USER capycoin
 EXPOSE 8000
 
