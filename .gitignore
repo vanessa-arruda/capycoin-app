@@ -22,3 +22,5 @@ venv/
 .DS_Store
 .idea/
 
+# Empty registry auth file for podman builds (see Makefile)
+.podman-no-auth.json

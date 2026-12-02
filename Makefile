@@ -4,6 +4,11 @@ DB_CONTAINER := capycoin-postgres
 DB_IMAGE := docker.io/library/postgres:17
 DB_PORT ?= 5432
 IMAGE ?= capycoin-be:latest
+# The images are public, so podman gets an empty auth file. Otherwise podman build, pull and
+# create run every credential helper in ~/.docker/config.json (such as gcloud).
+NO_AUTH := $(CURDIR)/.podman-no-auth.json
+export REGISTRY_AUTH_FILE := $(NO_AUTH)
+$(shell [ -f $(NO_AUTH) ] || echo '{}' > $(NO_AUTH))
 
 be-install:
 	uv sync --directory app-backend
