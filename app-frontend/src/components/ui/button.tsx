@@ -11,6 +11,7 @@ const VARIANTS = {
   secondary: { box: 'bg-white border-border', text: 'text-ink', spinner: colors.ink.DEFAULT },
   ghost: { box: 'bg-transparent border-transparent', text: 'text-teal', spinner: colors.teal.DEFAULT },
   danger: { box: 'bg-white border-warn', text: 'text-warn', spinner: colors.warn.DEFAULT },
+  destructive: { box: 'bg-white border-danger-border', text: 'text-danger', spinner: colors.danger.DEFAULT },
 };
 
 const SIZES = {

@@ -10,6 +10,12 @@ export function signedCoins(amount: number): string {
   return amount > 0 ? `+${amount}` : coins(amount);
 }
 
+/** What a kid can spend, worded for parents: "120 coins to spend", or "10 coins short" below zero. */
+export function spendable(available: number): { amount: number; label: string; short: boolean } {
+  const short = available < 0;
+  return { amount: Math.abs(available), label: short ? 'coins short' : 'coins to spend', short };
+}
+
 function startOfDay(date: Date): number {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
 }

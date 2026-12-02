@@ -8,9 +8,9 @@ import { Screen } from '@/components/ui/screen';
 import { EmptyState, ErrorState, Loading } from '@/components/ui/states';
 import { Text } from '@/components/ui/text';
 import { ParentHeader } from '@/features/parent/parent-header';
+import { KidSpend } from '@/features/parent/kid-spend';
 import { type Kid, useKids } from '@/features/parent/queries';
-import { cn } from '@/lib/cn';
-import { coins } from '@/lib/format';
+import { spendable } from '@/lib/format';
 import { useSignedIn } from '@/session/session';
 import { colors } from '@/theme/colors';
 
@@ -66,11 +66,12 @@ function KidCard({ kid }: { kid: Kid }) {
     kid.username ? `Username ${kid.username}` : null,
     kid.email ? `Email ${kid.email}` : null,
   ].filter((line): line is string => !!line);
+  const spend = spendable(kid.available);
   return (
     <Link href={{ pathname: '/parent/kids/[kidId]', params: { kidId: kid.id } }} asChild>
       <Pressable
         accessibilityRole="link"
-        accessibilityLabel={`${kid.display_name}, ${coins(kid.available)} coins available`}
+        accessibilityLabel={`${kid.display_name}, ${spend.amount} ${spend.label}`}
         className="gap-3 rounded-[20px] bg-white p-4 active:opacity-80">
         <View className="flex-row items-center gap-3">
           <Avatar id={kid.id} name={kid.display_name} size={44} />
@@ -86,16 +87,7 @@ function KidCard({ kid }: { kid: Kid }) {
           </View>
           <ChevronRight size={20} color={colors.chevron} strokeWidth={2.2} />
         </View>
-        <View>
-          <Text
-            weight="extrabold"
-            className={cn('text-[28px] leading-9 tracking-tight', kid.available < 0 ? 'text-warn' : 'text-ink')}>
-            {coins(kid.available)}
-          </Text>
-          <Text weight="semibold" className="text-[13px] text-muted">
-            available{kid.reserved > 0 ? ` · ${kid.reserved} set aside` : ''}
-          </Text>
-        </View>
+        <KidSpend kid={kid} />
       </Pressable>
     </Link>
   );

@@ -1,4 +1,4 @@
-import { coins, day, daysAgo, nameFromEmail, signedCoins, today } from '../format';
+import { coins, day, daysAgo, nameFromEmail, signedCoins, spendable, today } from '../format';
 
 describe('coins', () => {
   it('uses a real minus sign', () => {
@@ -10,6 +10,17 @@ describe('coins', () => {
     expect(signedCoins(5)).toBe('+5');
     expect(signedCoins(-60)).toBe('−60');
     expect(signedCoins(0)).toBe('0');
+  });
+});
+
+describe('spendable', () => {
+  it('says how many coins a kid can spend', () => {
+    expect(spendable(120)).toEqual({ amount: 120, label: 'coins to spend', short: false });
+    expect(spendable(0)).toEqual({ amount: 0, label: 'coins to spend', short: false });
+  });
+
+  it('says how many coins short a kid is below zero', () => {
+    expect(spendable(-10)).toEqual({ amount: 10, label: 'coins short', short: true });
   });
 });
 

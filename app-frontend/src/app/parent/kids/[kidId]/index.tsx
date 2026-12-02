@@ -1,12 +1,13 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link, router, useLocalSearchParams } from 'expo-router';
-import { ChevronLeft } from 'lucide-react-native';
+import { ChevronLeft, Settings } from 'lucide-react-native';
 import { useState } from 'react';
-import { Pressable, TextInput, View } from 'react-native';
+import { TextInput, View } from 'react-native';
 
 import { api, call, type Schemas } from '@/api/client';
 import { Avatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
+import { Coin } from '@/components/ui/coin';
 import { IconButton } from '@/components/ui/icon-button';
 import { Notice } from '@/components/ui/notice';
 import { Screen } from '@/components/ui/screen';
@@ -16,7 +17,7 @@ import { Text } from '@/components/ui/text';
 import { TextField } from '@/components/ui/text-field';
 import { type Claim, type Kid, parentKeys, useKid, useKidTransactions, usePendingClaims } from '@/features/parent/queries';
 import { cn } from '@/lib/cn';
-import { coins, day, plural, signedCoins } from '@/lib/format';
+import { coins, day, plural, signedCoins, spendable } from '@/lib/format';
 import { useSignedIn } from '@/session/session';
 import { colors } from '@/theme/colors';
 
@@ -61,7 +62,6 @@ export default function ParentKidScreen() {
       onRefresh={refresh}>
       <CoinsCard kid={kid.data} claimCount={pending.length} onAdjust={setSheet} />
       <History pending={pending} history={history} onRetry={refresh} />
-      <Login kid={kid.data} />
       <AdjustSheet kid={kid.data} direction={sheet} onClose={() => setSheet(null)} />
     </Screen>
   );
@@ -82,6 +82,12 @@ function Header({ kid }: { kid: Kid | null }) {
           <Text weight="extrabold" accessibilityRole="header" numberOfLines={1} className="flex-1 text-[22px]">
             {kid.display_name}
           </Text>
+          <Link href={{ pathname: '/parent/kids/[kidId]/settings', params: { kidId: kid.id } }} asChild>
+            <IconButton
+              label={`${kid.display_name}'s settings`}
+              icon={<Settings size={21} color={colors.ink.DEFAULT} strokeWidth={2} />}
+            />
+          </Link>
         </>
       ) : null}
     </View>
@@ -97,22 +103,29 @@ function CoinsCard({
   claimCount: number;
   onAdjust: (direction: Direction) => void;
 }) {
+  const spend = spendable(kid.available);
   return (
     <View accessibilityLabel="Coins" className="gap-3.5 rounded-[20px] bg-white p-[18px]">
       <View>
-        <Text weight="bold" className="text-sm text-muted">
-          Available
+        <Text weight="bold" className={cn('text-sm', spend.short ? 'text-warn' : 'text-muted')}>
+          {spend.short ? `${kid.display_name} is short by` : `${kid.display_name} can spend`}
         </Text>
-        <Text
-          weight="extrabold"
-          className={cn('text-[44px] leading-[48px] tracking-tight', kid.available < 0 && 'text-warn')}>
-          {coins(kid.available)}
-        </Text>
+        <View className="flex-row items-center gap-2.5">
+          <Coin size={36} />
+          <Text
+            weight="extrabold"
+            className={cn('text-[44px] leading-[48px] tracking-tight', spend.short && 'text-warn')}>
+            {spend.amount}
+          </Text>
+          <Text weight="bold" className="self-end pb-1.5 text-[17px] text-muted">
+            coins
+          </Text>
+        </View>
       </View>
       <View className="flex-row gap-2.5">
         <View className="flex-1 rounded-[14px] bg-parent-bg px-3 py-2.5">
           <Text weight="bold" className="text-[13px] text-muted">
-            Balance
+            All coins
           </Text>
           <Text weight="extrabold" className="text-[19px]">
             {coins(kid.balance)}
@@ -120,7 +133,7 @@ function CoinsCard({
         </View>
         <View className="flex-1 rounded-[14px] bg-gold-light px-3 py-2.5">
           <Text weight="bold" className="text-[13px] text-gold-dark">
-            {claimCount > 0 ? `Set aside for ${plural(claimCount, 'claim')}` : 'Set aside'}
+            {claimCount > 0 ? `Set aside for ${plural(claimCount, 'prize')}` : 'Set aside for prizes'}
           </Text>
           <Text weight="extrabold" className="text-[19px] text-gold-text">
             {coins(kid.reserved)}
@@ -241,63 +254,6 @@ function History({
   );
 }
 
-function Login({ kid }: { kid: Kid }) {
-  const { household } = useSignedIn();
-  const value = (text: string | null) =>
-    text ? (
-      <Text weight="extrabold" numberOfLines={1} className="shrink text-[15px]">
-        {text}
-      </Text>
-    ) : (
-      <Text weight="semibold" className="text-[15px] text-muted">
-        None
-      </Text>
-    );
-  return (
-    <View className="gap-2">
-      <View className="flex-row items-center gap-2">
-        <Text weight="extrabold" accessibilityRole="header" className="text-lg">
-          Login
-        </Text>
-        {household.is_admin ? (
-          <View className="rounded-lg bg-info-light px-2 py-0.5">
-            <Text weight="extrabold" className="text-xs text-info">
-              Admin
-            </Text>
-          </View>
-        ) : null}
-      </View>
-      <View className="overflow-hidden rounded-[18px] bg-white">
-        <View className="min-h-12 flex-row items-center gap-3 border-b border-divider px-3.5 py-3">
-          <Text weight="bold" className="flex-1 text-[15px] text-muted">
-            Username
-          </Text>
-          {value(kid.username)}
-        </View>
-        <View
-          className={cn(
-            'min-h-12 flex-row items-center gap-3 px-3.5 py-3',
-            household.is_admin && 'border-b border-divider',
-          )}>
-          <Text weight="bold" className="flex-1 text-[15px] text-muted">
-            Email
-          </Text>
-          {value(kid.email)}
-        </View>
-        {household.is_admin ? (
-          <Link href={{ pathname: '/parent/kids/[kidId]/edit', params: { kidId: kid.id } }} asChild>
-            <Pressable accessibilityRole="link" className="h-12 items-center justify-center active:opacity-70">
-              <Text weight="extrabold" className="text-[15px] text-teal">
-                Edit login
-              </Text>
-            </Pressable>
-          </Link>
-        ) : null}
-      </View>
-    </View>
-  );
-}
-
 function AdjustSheet({ kid, direction, onClose }: { kid: Kid; direction: Direction | null; onClose: () => void }) {
   const { household } = useSignedIn();
   const queryClient = useQueryClient();
@@ -307,7 +263,7 @@ function AdjustSheet({ kid, direction, onClose }: { kid: Kid; direction: Directi
   const remove = direction === 'remove';
   const count = Number(amount) || 0;
   const valid = count >= 1 && count <= 1_000_000 && note.trim().length >= 1 && note.trim().length <= 500;
-  const after = kid.available + (remove ? -count : count);
+  const after = spendable(kid.available + (remove ? -count : count));
 
   const clear = () => {
     setAmount('');
@@ -372,8 +328,10 @@ function AdjustSheet({ kid, direction, onClose }: { kid: Kid; direction: Directi
         />
       </View>
       <Text className="text-sm leading-5 text-muted">
-        {kid.display_name} would have {coins(after)} available.
-        {remove ? ' Balances can go below zero.' : ''}
+        {after.short
+          ? `${kid.display_name} would be ${after.amount} ${after.label}.`
+          : `${kid.display_name} would have ${after.amount} ${after.label}.`}
+        {remove ? ' This can go below zero.' : ''}
       </Text>
       {adjust.error ? <Notice text={adjust.error.message} /> : null}
       <View className="flex-row gap-2.5">

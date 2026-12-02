@@ -571,7 +571,7 @@ function KidRow({ kid, last }: { kid: Kid; last: boolean }) {
       {body}
       <Link
         href={{
-          pathname: '/parent/kids/[kidId]/edit',
+          pathname: '/parent/kids/[kidId]/settings',
           params: { kidId: kid.id },
         }}
         asChild>

@@ -5,6 +5,7 @@ import { Pressable, View } from 'react-native';
 
 import { Avatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
+import { Coin } from '@/components/ui/coin';
 import { IconButton } from '@/components/ui/icon-button';
 import { Notice } from '@/components/ui/notice';
 import { Screen } from '@/components/ui/screen';
@@ -12,6 +13,7 @@ import { EmptyState, ErrorState, Loading } from '@/components/ui/states';
 import { Text } from '@/components/ui/text';
 import { useUnreadCount } from '@/features/notifications/queries';
 import { CoinHistory } from '@/features/parent/coin-history';
+import { KidSpend } from '@/features/parent/kid-spend';
 import { ParentHeader } from '@/features/parent/parent-header';
 import {
   type Claim,
@@ -29,7 +31,7 @@ import {
   useReviewDecision,
 } from '@/features/parent/review-actions';
 import { cn } from '@/lib/cn';
-import { coins, when } from '@/lib/format';
+import { spendable, when } from '@/lib/format';
 import { useWide } from '@/lib/use-wide';
 import { useSignedIn } from '@/session/session';
 import { colors } from '@/theme/colors';
@@ -249,17 +251,18 @@ function KidsSection({ kids, items, grid, error, onRetry }: KidsProps) {
 
 function kidLine(reserved: number, toReview: number): string {
   const parts = [];
-  if (reserved) parts.push(`${reserved} set aside`);
+  if (reserved) parts.push(`${reserved} set aside for prizes`);
   if (toReview) parts.push(`${toReview} to review`);
   return parts.join(' · ') || 'Nothing waiting';
 }
 
 function KidRow({ kid, toReview }: { kid: Kid; toReview: number }) {
+  const spend = spendable(kid.available);
   return (
     <Link href={{ pathname: '/parent/kids/[kidId]', params: { kidId: kid.id } }} asChild>
       <Pressable
         accessibilityRole="link"
-        accessibilityLabel={`${kid.display_name}, ${coins(kid.available)} available, ${kidLine(kid.reserved, toReview)}`}
+        accessibilityLabel={`${kid.display_name}, ${spend.amount} ${spend.label}, ${kidLine(kid.reserved, toReview)}`}
         className="min-h-12 flex-row items-center gap-3 px-3.5 py-3 active:opacity-80">
         <Avatar id={kid.id} name={kid.display_name} size={40} />
         <View className="flex-1">
@@ -269,11 +272,14 @@ function KidRow({ kid, toReview }: { kid: Kid; toReview: number }) {
           </Text>
         </View>
         <View className="items-end">
-          <Text weight="extrabold" className="text-lg">
-            {coins(kid.available)}
-          </Text>
-          <Text weight="semibold" className="text-xs text-muted">
-            available
+          <View className="flex-row items-center gap-1.5">
+            <Coin size={18} />
+            <Text weight="extrabold" className={cn('text-lg', spend.short && 'text-warn')}>
+              {spend.amount}
+            </Text>
+          </View>
+          <Text weight="bold" className={cn('text-xs', spend.short ? 'text-warn' : 'text-muted')}>
+            {spend.label}
           </Text>
         </View>
         <ChevronRight size={18} color={colors.chevron} strokeWidth={2.2} />
@@ -283,24 +289,18 @@ function KidRow({ kid, toReview }: { kid: Kid; toReview: number }) {
 }
 
 function KidCard({ kid }: { kid: Kid }) {
+  const spend = spendable(kid.available);
   return (
     <Link href={{ pathname: '/parent/kids/[kidId]', params: { kidId: kid.id } }} asChild>
       <Pressable
         accessibilityRole="link"
-        accessibilityLabel={`${kid.display_name}, ${coins(kid.available)} available, ${kid.reserved} set aside`}
+        accessibilityLabel={`${kid.display_name}, ${spend.amount} ${spend.label}, ${kid.reserved} set aside for prizes`}
         className="min-w-[150px] flex-1 basis-[150px] gap-2.5 rounded-[18px] border border-line bg-white p-4 active:opacity-80">
         <View className="flex-row items-center gap-2.5">
           <Avatar id={kid.id} name={kid.display_name} size={36} />
           <Text weight="extrabold">{kid.display_name}</Text>
         </View>
-        <View>
-          <Text weight="extrabold" className={cn('text-[28px]', kid.available < 0 ? 'text-warn' : 'text-ink')}>
-            {coins(kid.available)}
-          </Text>
-          <Text weight="semibold" className="text-[13px] text-muted">
-            available · {kid.reserved} set aside
-          </Text>
-        </View>
+        <KidSpend kid={kid} />
       </Pressable>
     </Link>
   );

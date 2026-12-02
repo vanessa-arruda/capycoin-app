@@ -24,13 +24,29 @@ test('a prize the kid cannot pay for cannot be approved', async ({ page }) => {
 
 test('a parent adds coins for a kid', async ({ page }) => {
   await page.getByRole('tab', { name: 'Kids' }).click();
-  await page.getByRole('link', { name: /^Theo, .* coins available$/ }).click();
+  await page.getByRole('link', { name: /^Theo, \d+ coins (to spend|short)$/ }).click();
   await page.getByRole('button', { name: 'Add coins' }).click();
   await page.getByRole('textbox', { name: 'Coins' }).fill('7');
   await page.getByLabel(/^Why\?/).fill('Helped carry the shopping');
   await page.getByRole('button', { name: 'Add 7' }).click();
 
   await expect(page.getByText('Helped carry the shopping').first()).toBeVisible();
+});
+
+test("a kid's settings show how they log in", async ({ page }) => {
+  await page.getByRole('tab', { name: 'Kids' }).click();
+  await page.getByRole('link', { name: /^Lia, \d+ coins (to spend|short)$/ }).click();
+  await page.getByRole('link', { name: "Lia's settings" }).click();
+
+  await expect(page.getByRole('heading', { name: 'How Lia logs in' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Username: lia' })).toBeVisible();
+  await page.getByRole('button', { name: 'Password: Change' }).click();
+  const save = page.getByRole('button', { name: 'Set password' });
+  await expect(save).toBeDisabled();
+  await page.getByLabel('New password').fill('long enough');
+  await expect(save).toBeEnabled();
+  await page.getByRole('button', { name: 'Cancel' }).click();
+  await expect(save).toHaveCount(0);
 });
 
 test('a parent creates a task', async ({ page }) => {
