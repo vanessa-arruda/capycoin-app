@@ -1,0 +1,52 @@
+{
+  "expo": {
+    "name": "Capycoin",
+    "slug": "capycoin",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "capycoin",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "app.capycoin"
+    },
+    "android": {
+      "package": "app.capycoin",
+      "adaptiveIcon": {
+        "backgroundColor": "#EEF6F3",
+        "foregroundImage": "./assets/images/android-icon-foreground.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "output": "single",
+      "bundler": "metro",
+      "favicon": "./assets/images/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-font",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Capycoin uses your photos so you can show a finished task.",
+          "cameraPermission": "Capycoin uses the camera so you can show a finished task."
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#EEF6F3",
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 160
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}
